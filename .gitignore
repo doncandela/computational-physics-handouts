@@ -1,0 +1,26 @@
+# .gitignore for computational-physics-handouts 12/23/26
+# (c) 2026 Donald Candela - Licensed under CC BY 4.0 (creativecommons.org/licences/by/4.0)
+# Following is more or less as recommended by GenAI 12/17/26.
+# Not ignored, source files: .docx, .pptx, .ods, .ipynb, .tex
+# Not ignored, handouts for posting: .pdf, .html
+# Jupyter and Python debris
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+# Metadata files created by macOS and Windows
+.DS_Store
+Thumbs.db
+# LibreOffice and Word lock/temp files (these appear while files are open)
+.~lock.*
+~$*
+# LaTeX build debris (keep the .tex and the final PDF)
+*.aux
+*.log
+*.out
+*.nav
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# (end of .gitignore)
