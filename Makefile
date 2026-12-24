@@ -1,4 +1,4 @@
-# Makefile for computational-physics-handouts 12/24/26
+# Makefile for computational-physics-handouts 12/24a/26
 # (c) 2026 Donald Candela - Licensed under
 # CC BY 4.0 (creativecommons.org/licences/by/4.0)
 
@@ -30,7 +30,7 @@
 #    making .html files below.
 #    (b) MS Word (.docx) files should be put in src/docxs/
 #    (c) MS Powerpoint (.pptx) files should be put in src/pptxs/
-#    (d) LiberOffice Writer (.odp) files should be put in src/odps/
+#    (d) LiberOffice Impress (.odp) files should be put in src/odps/
 #    (e) Latex source (.tex) and bibliography (.bib) files should be put
 #    in src/latex/ and figure files loaded by the .tex files should be put
 #    in src/latex_figs/.  Within the .tex files the figures can be 
@@ -65,13 +65,32 @@ ODPS := $(wildcard src/odps/*.odp)
 TEXS := $(wildcard src/texs/*.tex)
 TEX_DEPS := $(wildcard src/latex/*.bib) $(wildcard src/latex_figs/*.png)
 
+# Check for source filenames with spaces, which otherwise give
+# mysterious error messages.  (Could expand this to check for spaces
+# in .png and .bib filenames, not done here.)
+ifneq ($(filter-out %.ipynb,$(IPYNBS)),)
+  $(error Error: Filename with spaces in src/ipynbs/)
+endif
+ifneq ($(filter-out %.docx,$(DOCXS)),)
+  $(error Error: Filename with spaces in src/docxs/)
+endif
+ifneq ($(filter-out %.pptx,$(PPTXS)),)
+  $(error Error: Filename with spaces in src/pptxs/)
+endif
+ifneq ($(filter-out %.odp,$(ODPS)),)
+  $(error Error: Filename with spaces in src/odps/)
+endif
+ifneq ($(filter-out %.tex,$(TEXS)),)
+  $(error Error: Filename with spaces in src/texs/)
+endif
+
 # These commands use the $(patsubst <pattern>,<replacement>,<list>)
 # function along with the source-file lists made above to make lists
 # of all the needed HTML and PDF output files.
 HTML_OUT := $(patsubst src/ipynbs/%.ipynb,$(POST)/%.html,$(IPYNBS))
 PDF_OUT := $(patsubst src/docxs/%.docx,$(POST)/%.pdf,$(DOCXS)) \
            $(patsubst src/pptxs/%.pptx,$(POST)/%.pdf,$(PPTXS)) \
-           $(patsubst src/odps/%.ods,$(POST)/%.pdf,$(ODPS)) \
+           $(patsubst src/odps/%.odp,$(POST)/%.pdf,$(ODPS)) \
            $(patsubst src/texs/%.tex,$(POST)/%.pdf,$(TEXS))
 
 # .PHONY is a special target used to list commands that must be done
@@ -128,7 +147,7 @@ $(POST)/%.pdf: src/pptxs/%.pptx | $(POST)
 	soffice --headless --convert-to pdf --outdir $(POST) $<
 
 # Pattern and recipe to use soffice to generate .pdf files from
-# .ods (OpenDocument slides) source files.
+# .odp (OpenDocument slides) source files.
 $(POST)/%.pdf: src/odps/%.odp | $(POST)
 	soffice --headless --convert-to pdf --outdir $(POST) $<
 
@@ -143,9 +162,9 @@ $(POST)/%.pdf: src/odps/%.odp | $(POST)
 # or src/latex_figs/*.png file is updated, as make cannot tell which latex
 # files use which .bib or .png's.
 $(POST)/%.pdf: src/latex/%.tex $(TEX_DEPS) | $(POST)
-        latexmk -pdf -interaction=nonstopmode \
-        -output-directory=build_latex/$* $<
-        cp build_latex/$*/$*.pdf $@
+	latexmk -pdf -interaction=nonstopmode \
+	-output-directory=build_latex/$* $<
+	cp build_latex/$*/$*.pdf $@
 
 # Create the POST (docs/) directory if it does not exist.
 $(POST):
