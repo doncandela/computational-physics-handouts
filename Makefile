@@ -1,13 +1,13 @@
-# Makefile for computational-physics-handouts 12/24a/26
+# Makefile for computational-physics-handouts 12/25/26
 # (c) 2026 Donald Candela - Licensed under
 # CC BY 4.0 (creativecommons.org/licences/by/4.0)
 
 # make 101: This Makefile is more or less as recommended by GenAI
-# 12/17-24/26, but I have added lots of comments explaining how things
-# work for those - like me - new to make.
+# 12/17-24/26, but I have added comments explaining how things work.
 
-# This Makefile directs make to process several types of source file into
-# postable files. Specifically
+# This Makefile is used to process several types of source file into
+# postable files, for the purpose of maintaining a set of handouts.
+# Specifically
 # (a) jupyter nbconvert is applied to Jupyter Notebook (.ipynb) files to
 # give postable HTML (.html) files with embedded images, so no separate
 # _files directories should be needed.
