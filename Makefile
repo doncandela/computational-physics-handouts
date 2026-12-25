@@ -1,4 +1,4 @@
-# Makefile for computational-physics-handouts 12/25/26
+# Makefile for computational-physics-handouts 12/25a/26
 # (c) 2026 Donald Candela - Licensed under
 # CC BY 4.0 (creativecommons.org/licences/by/4.0)
 
@@ -22,12 +22,17 @@
 # put into subdirectories as follows.  Any of these subdirectories can be
 # empty or missing if there are no postable documents of the corresponding
 # type to be made:
-#    (a) JN (.ipynb) files should be put in src/ipnynbs/ and any figures
-#    loaded by the JNs should be put in src/jn_figs/.  Within the JNs the
-#    figures can be plotted with the following markdown in a text cell:
-#        ![alternative figure text](../jn_figs/fig1.png)
-#    It assumed that all such figure files are .png's (in the pattern for
-#    making .html files below.
+#    (a) JN (.ipynb) files should be put in src/ipnynbs/. Figures to be
+#    displayed in the resulting .html handouts can either:
+#          (i) be embedded as data in text cells - such figures will be
+#          visible when the .ipynb is edited in Colab, or
+#          (ii) inserted by using markdown like this in a text cell:
+#                ![alternative figure text](../ipynb_figs/fig1.png)
+#          and putting the figure (here fig1.png) in src/ipynb_figs. In
+#          this case the figure will not be visible in Colab, but it will
+#          be visible if VS Code is used to edit the .ipynb. All .ipynb
+#          handouts will be recompiled to .html if such a non-embedded
+#          figure is updated.
 #    (b) MS Word (.docx) files should be put in src/docxs/
 #    (c) MS Powerpoint (.pptx) files should be put in src/pptxs/
 #    (d) LiberOffice Impress (.odp) files should be put in src/odps/
@@ -36,9 +41,14 @@
 #    in src/latex_figs/.  Within the .tex files the figures can be 
 #    referenced like ../latex_figs/fig2.png.  It is assumed that all
 #    such figure files are .png's (in the definition of TEK_DEPS below).
-# 2. The source files (.ipynb, .docx, .pptx, .odp, .tex, .bib., .png)
-# must NOT HAVE SPACES in their filenames - spaces would confound the
-# wildcard expansion used below.
+#    TODO fix latex operation and description
+#    (f) Python (.py) modules and other files to be posted without
+#    processing can be added manually to the POST directory (typically
+#    docs) -- but .html and .pdf files put there will be deleted by
+#    "make clean".
+# 2. The source files (.ipynb, .docx, .pptx, .odp, .tex, .bib., .png and
+# other figure files) must NOT HAVE SPACES in their filenames - spaces
+# in filenames confound the wildcard expansion used below.
 # 3. The conversion programs (jupyter nbconvert, soffice, latexmk) must
 # be locally installed (check with "soffice --version", install with
 # "sudo apt install ..."). Similarly document classes and packages used
@@ -55,19 +65,19 @@
 POST := docs
 
 # These commands use the $(wildcard <pattern>) function to construct
-# space-separated lists of all source files matching the supplied patterns,
-# for Jupyter Notebook (.ipynb), MS word (.docx), Powerpoint slide (.pptx),
-# LibreOffice Impress slide (.odp), and Latex (.tex) files.
+# space-separated lists of all source files matching the supplied patterns.
 IPYNBS := $(wildcard src/ipynbs/*.ipynb)
+IPYNB_FIGS := $(wildcard src/ipynb_figs/*)
 DOCXS := $(wildcard src/docxs/*.docx)
 PPTXS := $(wildcard src/pptxs/*.pptx)
 ODPS := $(wildcard src/odps/*.odp)
 TEXS := $(wildcard src/texs/*.tex)
-TEX_DEPS := $(wildcard src/latex/*.bib) $(wildcard src/latex_figs/*.png)
+TEX_BIBS := $(wildcard src/latex/*.bib)
+TEX_FIGS := $(wildcard src/latex_figs/*)
 
 # Check for source filenames with spaces, which otherwise give
-# mysterious error messages.  (Could expand this to check for spaces
-# in .png and .bib filenames, not done here.)
+# mysterious error messages. (Not done for figure files as extensions
+# are unknown.)
 ifneq ($(filter-out %.ipynb,$(IPYNBS)),)
   $(error Error: Filename with spaces in src/ipynbs/)
 endif
@@ -129,10 +139,7 @@ pdf: $(PDF_OUT)
 
 # Pattern and recipe to use jupyter nbconvert to generate .html files
 # (with images embedded, no _files directory) from .ipynb source files.
-# Note this pattern will re-build all .html files if any figure file
-# src/jn_figs/*.png is updated, as make cannot tell which .ipynb's use
-# which .png's.
-$(POST)/%.html: src/ipynbs/%.ipynb $(wildcard src/jn_figs/*.png) | $(POST)
+$(POST)/%.html: src/ipynbs/%.ipynb $(IPYNB_FIGS) | $(POST)
 	jupyter nbconvert --to html --embed-images \
 	--output-dir $(POST) --output $(notdir $*) $<
 
@@ -170,9 +177,10 @@ $(POST)/%.pdf: src/latex/%.tex $(TEX_DEPS) | $(POST)
 $(POST):
 	mkdir -p $(POST)
 
-# Remove all files to be posted. Do "make clean" to carry this out --
-# is not done by "make" or "make all" but can be useful if eg
-# filenames are changed to get rid of orphaned to-post files.
+# Remove all generated (.html and .pdf) files to be posted. Do
+# "make clean" to carry this out -- is not done by "make" or "make all"
+# but can be useful if eg filenames are changed to get rid of orphaned
+# generated files.
 clean:
 	rm -f $(POST)/*.html $(POST)/*.pdf
 	rm -rf build_latex
