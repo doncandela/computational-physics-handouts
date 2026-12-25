@@ -27,21 +27,23 @@
 #          (i) be embedded as data in text cells - such figures will be
 #          visible when the .ipynb is edited in Colab, or
 #          (ii) inserted by using markdown like this in a text cell:
-#                ![alternative figure text](../ipynb_figs/fig1.png)
-#          and putting the figure (here fig1.png) in src/ipynb_figs. In
+#                ![alternative figure text](../ipynb_deps/fig1.png)
+#          and putting the figure (here fig1.png) in src/ipynb_deps/. In
 #          this case the figure will not be visible in Colab, but it will
-#          be visible if VS Code is used to edit the .ipynb. All .ipynb
-#          handouts will be recompiled to .html if such a non-embedded
-#          figure is updated.
+#          be visible if the .ipynb is edited in a local editor like
+#          jupyter notebook or VS code if started in a directory that
+#          contains both src/ipynbs/ and src/ipynb_dep/. All .ipynb
+#          handouts will be recompiled to .html if any file in
+#          src/ipynb_deps is updated.
 #    (b) MS Word (.docx) files should be put in src/docxs/
 #    (c) MS Powerpoint (.pptx) files should be put in src/pptxs/
 #    (d) LiberOffice Impress (.odp) files should be put in src/odps/
 #    (e) Latex source (.tex) and bibliography (.bib) files should be put
-#    in src/latex/ and figure files loaded by the .tex files should be put
-#    in src/latex_figs/.  Within the .tex files the figures can be 
-#    referenced like ../latex_figs/fig2.png.  It is assumed that all
-#    such figure files are .png's (in the definition of TEK_DEPS below).
-#    TODO fix latex operation and description
+#    in src/texs/ and figure files loaded by the .tex files should be put
+#    in src/tex_deps/.  Within the .tex files the figures can be 
+#    referenced like ../latex_deps/fig2.png.  All Latex handouts will be
+#    recompiled to .pdf if any file src/teks/*.bib is updated, or if any
+#    file in src/tex_deps is updated.
 #    (f) Python (.py) modules and other files to be posted without
 #    processing can be added manually to the POST directory (typically
 #    docs) -- but .html and .pdf files put there will be deleted by
@@ -59,6 +61,7 @@
 #    make -n      # do a dry run without touching any files, always run
 #                 # after editing Makefile.
 #    make -B      # force a full rebuild of all target files from sources
+#    make clean   # delete docs/*.html and docs/*.pdf (postable files).
 
 # Set where files to be posted will go. If Github Pages will be used to
 # post the files this must be docs.
@@ -67,31 +70,34 @@ POST := docs
 # These commands use the $(wildcard <pattern>) function to construct
 # space-separated lists of all source files matching the supplied patterns.
 IPYNBS := $(wildcard src/ipynbs/*.ipynb)
-IPYNB_FIGS := $(wildcard src/ipynb_figs/*)
+IPYNB_DEPS := $(wildcard src/ipynb_deps/*)
 DOCXS := $(wildcard src/docxs/*.docx)
 PPTXS := $(wildcard src/pptxs/*.pptx)
 ODPS := $(wildcard src/odps/*.odp)
 TEXS := $(wildcard src/texs/*.tex)
-TEX_BIBS := $(wildcard src/latex/*.bib)
-TEX_FIGS := $(wildcard src/latex_figs/*)
+TEX_BIBS := $(wildcard src/texs/*.bib)
+TEX_DEPS := $(wildcard src/tex_deps/*)
 
 # Check for source filenames with spaces, which otherwise give
-# mysterious error messages. (Not done for figure files as extensions
-# are unknown.)
+# mysterious error messages. (Not done for files like figures in
+# src/ipynp_deps/ and src/tex_deps as file extensions are unknown.)
 ifneq ($(filter-out %.ipynb,$(IPYNBS)),)
   $(error Error: Filename with spaces in src/ipynbs/)
 endif
 ifneq ($(filter-out %.docx,$(DOCXS)),)
-  $(error Error: Filename with spaces in src/docxs/)
+  $(error Error: .docx filename with spaces in src/docxs/, not allowed)
 endif
 ifneq ($(filter-out %.pptx,$(PPTXS)),)
-  $(error Error: Filename with spaces in src/pptxs/)
+  $(error Error: .pptx filename with spaces in src/pptxs/, not allowed)
 endif
 ifneq ($(filter-out %.odp,$(ODPS)),)
-  $(error Error: Filename with spaces in src/odps/)
+  $(error Error: .odp filename with spaces in src/odps/, not allowed)
 endif
 ifneq ($(filter-out %.tex,$(TEXS)),)
-  $(error Error: Filename with spaces in src/texs/)
+  $(error Error: .tex filename with spaces in src/texs/, not allowed)
+endif
+ifneq ($(filter-out %.tex,$(TEX_BIBS)),)
+  $(error Error: .bib filename with spaces in src/texs/, not allowed)
 endif
 
 # These commands use the $(patsubst <pattern>,<replacement>,<list>)
@@ -139,7 +145,7 @@ pdf: $(PDF_OUT)
 
 # Pattern and recipe to use jupyter nbconvert to generate .html files
 # (with images embedded, no _files directory) from .ipynb source files.
-$(POST)/%.html: src/ipynbs/%.ipynb $(IPYNB_FIGS) | $(POST)
+$(POST)/%.html: src/ipynbs/%.ipynb $(IPYNB_DEPS) | $(POST)
 	jupyter nbconvert --to html --embed-images \
 	--output-dir $(POST) --output $(notdir $*) $<
 
@@ -168,7 +174,7 @@ $(POST)/%.pdf: src/odps/%.odp | $(POST)
 # Note this pattern will re-build all latex files if any src/latex/*.bib
 # or src/latex_figs/*.png file is updated, as make cannot tell which latex
 # files use which .bib or .png's.
-$(POST)/%.pdf: src/latex/%.tex $(TEX_DEPS) | $(POST)
+$(POST)/%.pdf: src/latex/%.tex $(TEX_BIBS) $(TEX_DEPS) | $(POST)
 	latexmk -pdf -interaction=nonstopmode \
 	-output-directory=build_latex/$* $<
 	cp build_latex/$*/$*.pdf $@
