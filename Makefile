@@ -82,7 +82,7 @@ TEX_DEPS := $(wildcard src/tex_deps/*)
 # mysterious error messages. (Not done for files like figures in
 # src/ipynp_deps/ and src/tex_deps as file extensions are unknown.)
 ifneq ($(filter-out %.ipynb,$(IPYNBS)),)
-  $(error Error: Filename with spaces in src/ipynbs/)
+  $(error Error: .ipynb filename with spaces in src/ipynbs/, not allowed)
 endif
 ifneq ($(filter-out %.docx,$(DOCXS)),)
   $(error Error: .docx filename with spaces in src/docxs/, not allowed)
@@ -126,10 +126,10 @@ pdf: $(PDF_OUT)
 # already created lists of .html and .pdf files to be made, and these
 # will match the pattern in the target (item before the :) in the rules
 # below. Due to the the %, each pattern line will only be invoked if the
-# presequisites(s) (items after the :) have the same wildcard match.
+# prerequisites(s) (items after the :) have the same wildcard match.
 # This is unlike a non-% target which will give an error if it
 # cannot find its prerequisites.
-# 2. On pattern lines the target (the thing before the :) will be rebuilt
+# 2. On pattern lines the target (item before the :) will be rebuilt
 # if it is older than any prerequisites to the left of the bar (|), after
 # such prerequisites have themselves been rebuilt if necessary. Conversely
 # prequisites to the right of the bar (here $(POST) meaning the directory
