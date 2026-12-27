@@ -1,0 +1,141 @@
+\documentclass[12pt]{article}
+\usepackage{graphicx}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{xcolor}
+\usepackage{bm}
+\usepackage[margin=0.8in,includehead]{geometry}   % set margins different than default
+\usepackage{fancyhdr}             % used to make page header
+\usepackage{upquote}              % Forces straight quotes in verbatim and \verb
+\usepackage{hyperref}
+
+% Set name of input filedate, year (used in copyright notice)
+\newcommand{\texfile}{Latex\_for\_plotting\_and\_markdown.tex  12/27/26}
+\newcommand{\cryear}{2018-2026}
+
+% Set up header
+\pagestyle{fancy}
+\newcommand{\headerstyle}{\footnotesize\color{darkgray}}
+\renewcommand{\headrulewidth}{0pt}  % no line after header
+\fancyhf{}
+\lhead{\headerstyle \texfile\\
+              \copyright~\cryear~ Donald Candela, licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+\rhead{\headerstyle page \thepage\\}
+
+
+\begin{document}
+
+\subsection*{Computational physics notes:\\ 
+                          Elementary \LaTeX \ for plotting and markdown}
+% ****************** INTRODUCTION ********************
+\subsubsection*{Introduction}
+	Latex (stylized as \LaTeX) is a system for preparing documents with publication-quality mathematical equations.
+	It is widely used for preparing scientific papers to be submitted to journals, for example.
+	If you want to learn about the whole Latex system a good reference is \emph{Latex - A Document Preparation System} by Leslie Lamport.
+
+	Individual Latex commands (rather than the whole Latex system) are often used to insert scientific characters and formulas into non-Latex documents and code, such as the markdown (text) cells of Jupyter Notebooks including Colab notebooks or the axis labels, title, etc of Matplotlib plots.\footnote{Individual Latex commands as described here are typically interpreted by a package called MathJax, which is automatically called as needed.}
+	Here we give a quick intro to these uses of Latex commands.
+
+
+% ****************** IN-LINE FORMULAS ********************
+\subsubsection*{In-line formulas}
+	An in-line formula is produced by putting Latex commands between dollar signs.
+	Individual letters like \verb7x7 and \verb7y7 are typeset in italic, which is appropriate for mathematical symbols.
+	In addition, there are many \emph{commands} consisting of the backslash character followed by some text.
+	Here are some examples (what is typed is on the left, what you get is on the right):
+
+\begin{tabular}{ll}
+\verb7$x=yz$7						& $x = yz$ \\
+\verb7$\delta, \Delta$7					& $\delta, \Delta$ \\
+\verb7$\cos x \times \ln y$7				& $\cos x \times \ln y$ \\
+\verb7$x^3, t_j$7						& $x^3, t_j$ \\
+\verb7$e^{-x^2/2\sigma^2}$7 			& $e^{-x^2/2\sigma^2}$ \\
+\verb7$\frac{1}{2\pi} \sqrt{E^2 + x^2}$7	& $\frac{1}{2\pi} \sqrt{E^2 + x^2}$
+\end{tabular}
+
+\medskip
+	From these examples we see
+\begin{itemize}
+\item Latex will set the spacing nicely in formulas, it doesn't matter how we space our input.
+\item You get a Greek letter by spelling it out, with the first letter capitalized to get a capital Greek letter.
+\item There are commands for other mathematical symbols like the multiplication symbol (\verb7\times7) and to print trig and exponential/log functions nicely (\verb7\cos, \ln7).
+\item You use the caret (\verb7^7) for superscripts and the underscore (\verb7_7) for subscripts.
+\item You group things together (for example more than one letter in a superscript) by enclosing them in curly braces (\verb7{..}7); the curly braces do not print.
+\item There are commands for built-up fractions (\verb7\frac{..}{..}7) and for including things under a square-root sign (\verb7\sqrt{..}7).
+\end{itemize}
+
+	Sometimes we want to put a word as a superscript or subscript:
+
+\begin{tabular}{ll}
+\verb7$t_{start},q_{diff}$7					& $t_{start},q_{diff}$ \\
+\verb7$t_\mathrm{start},q_\mathrm{diff}$7	& $t_\mathrm{start},q_\mathrm{diff}$ \\
+\verb7$t_\mathit{start},q_\mathit{diff}$7		& $t_\mathit{start},q_\mathit{diff}$ \\
+\end{tabular}
+
+\medskip
+	The first way may be acceptable but it is treating the letters \verb7s,t,a..7 as mathematical variables.
+	The second and third lines show a better way to put words inside of equations, italicized or not as you think best. 
+
+\medskip
+	To be picky, abbreviations for units should \emph{not} be italicized and there should be a space between the symbol for a quantity and its units.
+	We can put the units inside math mode (between dollar signs), using backslash+space to insert a space:
+
+\begin{tabular}{ll}
+\verb7$x\ (\mathrm{km})$, $t\ (\mu\mathrm{s})$7		& $x\ (\mathrm{km})$, $t\ (\mu\mathrm{s})$\\
+\verb7$a_0\ (\mathrm{m}/\mathrm{s}^2)$7			& $a_0\ (\mathrm{m}/\mathrm{s}^2)$ \\
+\end{tabular}
+
+\medskip
+	It's usually simpler to put the units outside of math mode -- but we need math mode for superscripts and Greek unit prefixes:
+
+\begin{tabular}{ll}
+\verb7$x$ (km), $t$ ($\mu$s)7		& $x$ (km), $t$ ($\mu$s) \\
+\verb7$a_0$ (m/s$^2$)7			& $a_0$ (m/s$^2$) \\
+\end{tabular}
+
+% ****************** DISPLAYED EQUATIONS ********************
+\subsubsection*{Displayed equations}
+	In a Jupyter Notebook or Colab markdown (text) cell, you can include in-line equations between dollar signs as above, and you can also make a ``displayed'' equation on a line of its own as follows:
+\begin{verbatim}
+$$
+F(x) = 3x^2 + \int_0^x u^2 + \sin(u)\ du.
+$$
+\end{verbatim}
+which will display like this:
+$$
+F(x) = 3x^2 + \int_0^x u^2 + \sin(u)\ du.
+$$
+	(Equations are sentences, and deserve proper punctuation.)
+	A multi-line equation can be formed by using \verb7\\7 (double backslash) to go to the next line.
+	Multi-line equations are often clearer if the lines are aligned on the equal signs, which can be done as follows -- here \verb7&7 is an alignment marker which is not printed:
+\begin{verbatim}
+$$
+\begin{aligned}
+f(x) &= (x + 1)^2 \\
+&= x^2 + 2x + 1.
+\end{aligned}
+$$
+\end{verbatim}
+which will display like this:
+$$
+\begin{aligned}
+f(x) &= (x + 1)^2 \\
+ &= x^2 + 2x + 1.
+\end{aligned}
+$$
+
+
+% ****************** SCIENTIFIC CHARACTERS AND MATH IN STRINGS ********************
+\subsubsection*{Scientific characters and math in strings}
+	The Python command \verb7print('$\tau = 3,\nu=5$')7 simply prints \verb7$\alpha = 3\nu=5$7 without interpreting the  Latex commands.
+	But the Pyplot command \verb7plt.title(r'$\tau = 3,\nu=5$')7 will make the title $\tau=3,\nu=5$ on your graph, and this works similarly for axis labels and labels for plot legends.
+	\textbf{Important note:} The letter \verb7r7 must be included immediately before the opening quote of a string containing Latex commands, as in this example.
+	This makes it a``raw string", and prevents \verb7\t7 and \verb7\n7 from being interpreted as tab and newline characters, as they otherwise would here.
+	
+	You can even make a combined f- and r-string by preceding the opening quote with \verb7fr7 or \verb7rf7, for example \verb7plt.title(fr'$n_0 =$ {n:,}')7 to get a plot title like $n_0 = 12{,}345$.
+
+% ****************** CARRYING ON ********************
+\subsubsection*{Carrying on}
+	This should be enough (along with a ``cheat sheet'' for Latex commands, such as \href{https://wch.github.io/latexsheet/}{this one from WInston Chang}) to enable you to label your graphs nicely.
+	
+
+\end{document}

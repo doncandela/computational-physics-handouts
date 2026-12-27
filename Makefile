@@ -174,7 +174,7 @@ $(POST)/%.pdf: src/odps/%.odp | $(POST)
 # Note this pattern will re-build all latex files if any src/latex/*.bib
 # or src/latex_figs/*.png file is updated, as make cannot tell which latex
 # files use which .bib or .png's.
-$(POST)/%.pdf: src/latex/%.tex $(TEX_BIBS) $(TEX_DEPS) | $(POST)
+$(POST)/%.pdf: src/texs/%.tex $(TEX_BIBS) $(TEX_DEPS) | $(POST)
 	latexmk -pdf -interaction=nonstopmode \
 	-output-directory=build_latex/$* $<
 	cp build_latex/$*/$*.pdf $@
