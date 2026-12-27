@@ -1,4 +1,4 @@
-# .gitignore for computational-physics-handouts 12/24/26
+# .gitignore for computational-physics-handouts 12/27/26
 # (c) 2026 Donald Candela - Licensed under
 # CC BY 4.0 (creativecommons.org/licences/by/4.0)
 
@@ -19,7 +19,18 @@ Thumbs.db
 .~lock.*
 ~$*
 
-# Latex build directory (.aux, .log, etc files are in here)
+# Latex build directory (make puts .aux, .log, etc files here)
 build_latex/
+
+# Latex build debris (if run outside of make)
+*.aux
+*.log
+*.out
+*.nav
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
 
 # (end of .gitignore)

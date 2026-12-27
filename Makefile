@@ -178,6 +178,7 @@ $(POST)/%.pdf: src/texs/%.tex $(TEX_BIBS) $(TEX_DEPS) | $(POST)
 	latexmk -pdf -interaction=nonstopmode \
 	-output-directory=build_latex/$* $<
 	cp build_latex/$*/$*.pdf $@
+	rm -rf build_latex/$*
 
 # Create the POST (docs/) directory if it does not exist.
 $(POST):

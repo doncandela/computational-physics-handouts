@@ -9,7 +9,7 @@
 \usepackage{hyperref}
 
 % Set name of input filedate, year (used in copyright notice)
-\newcommand{\texfile}{Latex\_for\_plotting\_and\_markdown.tex  12/27/26}
+\newcommand{\texfile}{Latex\_for\_plotting\_and\_markdown.tex  12/27a/26}
 \newcommand{\cryear}{2018-2026}
 
 % Set up header
@@ -32,7 +32,7 @@
 	It is widely used for preparing scientific papers to be submitted to journals, for example.
 	If you want to learn about the whole Latex system a good reference is \emph{Latex - A Document Preparation System} by Leslie Lamport.
 
-	Individual Latex commands (rather than the whole Latex system) are often used to insert scientific characters and formulas into non-Latex documents and code, such as the markdown (text) cells of Jupyter Notebooks including Colab notebooks or the axis labels, title, etc of Matplotlib plots.\footnote{Individual Latex commands as described here are typically interpreted by a package called MathJax, which is automatically called as needed.}
+	Individual Latex commands (rather than the whole Latex system) are often used to insert scientific characters and formulas into non-Latex documents and code, such as the markdown (text) cells of Jupyter Notebooks including Colab notebooks and the axis labels, title, etc of Matplotlib plots.\footnote{Individual Latex commands as described here are typically interpreted by a package called MathJax, which is automatically called as needed.}
 	Here we give a quick intro to these uses of Latex commands.
 
 
@@ -94,13 +94,13 @@
 
 % ****************** DISPLAYED EQUATIONS ********************
 \subsubsection*{Displayed equations}
-	In a Jupyter Notebook or Colab markdown (text) cell, you can include in-line equations between dollar signs as above, and you can also make a ``displayed'' equation on a line of its own as follows:
+	In a Jupyter Notebook or Colab markdown (text) cell, you can include in-line equations between single dollar signs as above, and you can also make a ``displayed'' equation on a line of its own by enclosing the equation in double dollar signs:
 \begin{verbatim}
 $$
 F(x) = 3x^2 + \int_0^x u^2 + \sin(u)\ du.
 $$
 \end{verbatim}
-which will display like this:
+This will display like this:
 $$
 F(x) = 3x^2 + \int_0^x u^2 + \sin(u)\ du.
 $$
@@ -115,7 +115,7 @@ f(x) &= (x + 1)^2 \\
 \end{aligned}
 $$
 \end{verbatim}
-which will display like this:
+This will display like this:
 $$
 \begin{aligned}
 f(x) &= (x + 1)^2 \\
@@ -123,19 +123,37 @@ f(x) &= (x + 1)^2 \\
 \end{aligned}
 $$
 
+	A full Latex document has an automatic equation numbering system, but that does not work with the markdown-style Latex equations discussed here.
+	Instead, you can manually choose equation numbers and display them using the \verb7\tag{number}7 command:
+
+\begin{verbatim}
+$$
+S(x) =  \sum_{n=0}^\infty x^n = 1 + x + x^2 + x^3\dots \tag{3}
+$$
+\end{verbatim}
+which displays like this:
+\[         % unlike markdown, Latex+amsmath deprecate $$..$$ and don't allow \tag{} in it.
+S(x) =  \sum_{n=0}^\infty x^n = 1 + x + x^2 + x^3\dots \tag{3}
+\]
 
 % ****************** SCIENTIFIC CHARACTERS AND MATH IN STRINGS ********************
 \subsubsection*{Scientific characters and math in strings}
-	The Python command \verb7print('$\tau = 3,\nu=5$')7 simply prints \verb7$\alpha = 3\nu=5$7 without interpreting the  Latex commands.
-	But the Pyplot command \verb7plt.title(r'$\tau = 3,\nu=5$')7 will make the title $\tau=3,\nu=5$ on your graph, and this works similarly for axis labels and labels for plot legends.
+	You cannot use Latex commands in a Python \verb7print7 command.
+	But when making a plot you can use the Pyplot command \verb7plt.title(r'$\tau = 3,\nu=5$')7 to make the plot title $\tau=3,\nu=5$, and this works similarly for axis labels and labels for plot legends.
 	\textbf{Important note:} The letter \verb7r7 must be included immediately before the opening quote of a string containing Latex commands, as in this example.
-	This makes it a``raw string", and prevents \verb7\t7 and \verb7\n7 from being interpreted as tab and newline characters, as they otherwise would here.
+	This makes it a ``raw string", and prevents \verb7\t7 and \verb7\n7 from being interpreted as tab and newline characters, as they otherwise would be here.
 	
-	You can even make a combined f- and r-string by preceding the opening quote with \verb7fr7 or \verb7rf7, for example \verb7plt.title(fr'$n_0 =$ {n:,}')7 to get a plot title like $n_0 = 12{,}345$.
+	You can even make a combined f- and r-string by preceding the opening quote with \verb7fr7 or \verb7rf7 (the order doesn't matter), for example \verb7plt.title(fr'$n_0=$ {n:,}')7 can give a plot title like $n_0 = 12{,}345$.
+	But sometimes you need to double or even triple curly braces in such a string, for example
+\begin{verbatim}
+power = 3
+plt.title(rf'$\frac{{1}}{{2}} x^{{{power}}}$')
+\end{verbatim}
+will give the intended plot title $\frac{1}{2}x^3$ but only with doubled and tripled curly braces as shown.\footnote{If you want to figure out how this works, you will need to look up the special significance of doubled curly braces in f-strings.}
 
 % ****************** CARRYING ON ********************
 \subsubsection*{Carrying on}
-	This should be enough (along with a ``cheat sheet'' for Latex commands, such as \href{https://wch.github.io/latexsheet/}{this one from WInston Chang}) to enable you to label your graphs nicely.
+	This should be enough (along with a ``cheat sheet'' for Latex commands, such as \href{https://wch.github.io/latexsheet/}{this one from Winston Chang}) to enable you to label your graphs nicely and put some useful equations in your Colab text cells.
 	
 
 \end{document}
